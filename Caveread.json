@@ -1,0 +1,170 @@
+{
+  "name": "Caveread",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "Describe this image as if you were a caveman, in Spanish. And make it 2 sentences tops.",
+        "imageUrls": "=  {{ $json.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        -112
+      ],
+      "id": "b87869a9-c844-49d9-8ca8-b76f3e66cffa",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "lK1oChv2foojqzYc",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "readStatus": "unread"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -512,
+        -112
+      ],
+      "id": "ffaf20bb-0ddf-4641-b5fd-79554fa35a8e",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qPOUwEqZyDL2P5gl",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dfba1c3d-599d-4597-99aa-1ff2c0e04fde",
+              "leftValue": "={{ $json.subject }}",
+              "rightValue": "Caveread",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -240,
+        -112
+      ],
+      "id": "d379c212-a800-41fd-94cc-8414d8a33a72",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "emailType": "text",
+        "message": "={{ $json.content.parts[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        304,
+        -112
+      ],
+      "id": "b202f3d3-2b1e-4a83-ae0b-abd74eb6cbae",
+      "name": "Reply to a message",
+      "webhookId": "ed5f5f8d-e486-4080-a1d2-addebd9c2b05",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qPOUwEqZyDL2P5gl",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "03de74a2-785e-439d-a013-51320e62000e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c08c749f8b8d4be0e2c3761475e2044bc5c9109c433a06cdb8c5d675a0895d90"
+  },
+  "id": "COKNRDpKHys1EQEU",
+  "tags": []
+}
